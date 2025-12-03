@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Espérance de Vie – IA</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f7f7f7;
+    }
+    textarea {
+      width: 100%;
+      height: 150px;
+      font-size: 15px;
+      padding: 10px;
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-submit {
+      background: #006eff;
+      color: white;
+    }
+    .btn-reset {
+      background: #ff4d4d;
+      color: white;
+      margin-left: 10px;
+    }
+    .btn-photo {
+      background: #10b981;
+      color: white;
+      margin-top: 8px;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+    }
+    .section {
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Prédicteur d'espérance de vie (prototype)</h1>
+
+<!-- FORMULAIRE GLOBAL -->
+<form method="POST" id="lifeForm" enctype="multipart/form-data">
+
+  <div class="section">
+    <h2>1. Ta photo (optionnel)</h2>
+    <p>Tu peux uploader un portrait (juste pour générer un texte de départ, pas un diagnostic réel).</p>
+    <input type="file" name="photo" accept="image/*">
+    <br>
+    <button type="submit" name="action" value="analyze_photo" class="btn-photo">
+      Analyser la photo (en texte)
+    </button>
+  </div>
+
+  <div class="section">
+    <h2>2. Ton texte</h2>
+    <p>Modifie / complète ce texte librement (âge, pays, habitudes de vie…)</p>
+    <textarea name="user_text" id="user_text" placeholder="Écris ici ton texte…">{{ input_text }}</textarea>
+    <div>
+      <button type="submit" name="action" value="predict" class="btn-submit">Prédire</button>
+      <button type="button" class="btn-reset" onclick="resetForm()">Reset</button>
+    </div>
+  </div>
+
+</form>
+
+{% if warning %}
+<p style="color: red;">{{ warning }}</p>
+{% endif %}
+
+{% if result %}
+<div id="result">
+  <h2>Résultat</h2>
+  <p><strong>Lieu détecté :</strong> {{ result.location }}</p>
+  <p><strong>Année utilisée :</strong> {{ result.year }}</p>
+  <p><strong>Espérance de vie moyenne :</strong> {{ "%.2f"|format(result.life_expectancy_years) }} ans</p>
+
+  {% if result.age %}
+  <p><strong>Âge détecté :</strong> {{ result.age }} ans</p>
+  <p><strong>Temps restant estimé :</strong> {{ "%.2f"|format(result.remaining_years) }} ans</p>
+  {% else %}
+  <p>Aucun âge détecté dans le texte.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<p style="font-size: 12px; color: #555; margin-top: 24px;">
+⚠️ Ce projet est expérimental et purement statistique. Aucune analyse médicale ou réelle du visage n'est effectuée.
+</p>
+
+<script>
+function resetForm() {
+    document.getElementById("user_text").value = "";
+    window.location.href = "/";
+}
+</script>
+
+</body>
+</html>
